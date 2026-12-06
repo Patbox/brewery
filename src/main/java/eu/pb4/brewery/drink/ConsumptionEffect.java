@@ -11,6 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.codec.RegistryFixedCodec;
+import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -437,7 +438,7 @@ public interface ConsumptionEffect {
 
                 for (int i = 0; i < 16; ++i) {
                     double g = user.getX() + (user.getRandom().nextDouble() - 0.5D) * distance;
-                    double h = Mth.clamp(user.getY() + user.getRandom().nextDouble() - 0.5d, user.level().getMinY(), user.level().getMinY() + ((ServerLevel) user.level()).getLogicalHeight() - 1);
+                    double h = Math.clamp(user.getY() + user.getRandom().nextDouble() - 0.5d, user.level().getMinY(), user.level().getMinY() + ((ServerLevel) user.level()).getLogicalHeight() - 1);
                     double j = user.getZ() + (user.getRandom().nextDouble() - 0.5D) * distance;
                     Vec3 vec3d = user.position();
                     if (user.randomTeleport(g, h, j, true, BlockTags.DANGEROUS_FOR_TELEPORTATION)) {
@@ -516,7 +517,7 @@ public interface ConsumptionEffect {
 
                 if (user instanceof ServerPlayer player) {
                     //player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
-                    player.connection.send(new ClientboundExplodePacket(player.position().add(0, -99999, 0), 0, 0, Optional.of(vec), ParticleTypes.UNDERWATER, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY), WeightedList.of(), false));
+                    player.connection.send(new ClientboundAddEntityMotionPacket(player.getId(), vec));
                 }
             }
         }

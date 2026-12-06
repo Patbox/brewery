@@ -274,7 +274,7 @@ public class BookOfBreweryItem extends Item implements PolymerItem {
         @Override
         public void onTakeBookButton() {
             if (this.book != indexBook) {
-                playSoundToPlayer(this.player, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1f, 1);
+                playSoundToPlayer(this.player, SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.BLOCKS, 1f, 1);
                 var page = this.stack.getOrDefault(BrewComponents.BOOK_PAGE, 0);
                 this.book = indexBook;
                 this.containerMenu.broadcastChanges();
@@ -286,7 +286,7 @@ public class BookOfBreweryItem extends Item implements PolymerItem {
 
         @Override
         public void setPage(int page) {
-            playSoundToPlayer(this.player, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1f, 1);
+            playSoundToPlayer(this.player, SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.BLOCKS, 1f, 1);
             if (page >= 1000 && BOOKS.size() > page - 1000) {
                 this.book = BOOKS.get(page - 1000);
                 this.containerMenu.broadcastChanges();

@@ -40,7 +40,7 @@ import java.util.function.Consumer;
 
 public class DrinkItem extends Item implements PolymerItem {
     public DrinkItem(Properties settings) {
-        super(settings.stacksTo(1).component(DataComponents.CONSUMABLE, new Consumable(32 / 20f, ItemUseAnimation.DRINK, SoundEvents.GENERIC_DRINK, false, List.of())));
+        super(settings.stacksTo(1).component(DataComponents.CONSUMABLE, new Consumable(32 / 20f, ItemUseAnimation.DRINK, Optional.of(SoundEvents.GENERIC_DRINK), false, List.of())));
     }
 
     @Override
@@ -220,7 +220,7 @@ public class DrinkItem extends Item implements PolymerItem {
                     IntList.of(color, color)
             ));
 
-            out.set(DataComponents.CONSUMABLE, new Consumable((float) type.drinkingTime(stack, PolymerCommonUtils.getPlayer(context)), visual.animation(), visual.soundEvent(), visual.particles(), List.of()));
+            out.set(DataComponents.CONSUMABLE, new Consumable((float) type.drinkingTime(stack, PolymerCommonUtils.getPlayer(context)), visual.animation(), Optional.of(visual.soundEvent()), visual.particles(), List.of()));
         } else {
             out.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(
                     FloatList.of((float) DrinkUtils.getQuality(stack), (float) DrinkUtils.getAgeInSeconds(stack), (float) DrinkUtils.getCookingAgeInSeconds(stack), DrinkUtils.getDistillationCount(stack)),

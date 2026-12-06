@@ -2,9 +2,6 @@ package eu.pb4.brewery.other;
 
 import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.JsonOps;
@@ -19,11 +16,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.arguments.TimeArgument;
+import net.minecraft.commands.arguments.*;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,21 +44,21 @@ public class BrewCommands {
                         .then(literal("create")
                                 .requires(FabricPermissionBridge.require(id("create"), PermissionLevel.GAMEMASTERS))
                                 .then(argument("type", IdentifierArgument.id())
-                                        .suggests((context, builder) -> {
+                                        .suggests(SuggestionProviders.serverOnly((_, _, builder) -> {
                                             Iterable<Identifier> candidates = BreweryInit.DRINK_TYPES.keySet()::iterator;
                                             var remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
 
-                                            SharedSuggestionProvider.filterResources(candidates, remaining, Function.identity(), id -> {
+                                            SuggestionContext.filterResources(candidates, remaining, Function.identity(), id -> {
                                                 builder.suggest(id.toString(), BreweryInit.DRINK_TYPES.get(id).looks().nameSelector().select(7).text());
                                             });
                                             return builder.buildFuture();
-                                        })
+                                        }))
                                         .executes(BrewCommands::createDrink)
-                                        .then(argument("quality", DoubleArgumentType.doubleArg(0, 10))
+                                        .then(argument("quality", DoubleArgument.doubleArg(0, 10))
                                                 .executes(BrewCommands::createDrink)
-                                                .then(argument("age", DoubleArgumentType.doubleArg())
+                                                .then(argument("age", DoubleArgument.doubleArg())
                                                         .executes(BrewCommands::createDrink)
-                                                        .then(argument("distillated", BoolArgumentType.bool())
+                                                        .then(argument("distillated", BooleanArgument.bool())
                                                                 .executes(BrewCommands::createDrink)
                                                         )
                                                 )
@@ -72,7 +68,7 @@ public class BrewCommands {
                         .then(literal("force_age")
                                 .requires(FabricPermissionBridge.require(id("force_age"), PermissionLevel.GAMEMASTERS))
                                 .then(argument("position", BlockPosArgument.blockPos())
-                                        .then(argument("time", TimeArgument.time())
+                                        .then(argument("time", TimeArgument.time(0))
                                                 .executes(BrewCommands::ageContainer)
                                         )
                                 )
@@ -86,8 +82,8 @@ public class BrewCommands {
                         .then(literal("set")
                                 .requires(FabricPermissionBridge.require(id("set"), PermissionLevel.GAMEMASTERS))
                                 .then(argument("target", EntityArgument.entities())
-                                        .then(argument("alcohol", DoubleArgumentType.doubleArg())
-                                                .then(argument("quality", FloatArgumentType.floatArg(0, 10))
+                                        .then(argument("alcohol", DoubleArgument.doubleArg())
+                                                .then(argument("quality", FloatArgument.floatArg(0, 10))
                                                         .executes(BrewCommands::setAlcoholValue)
 
                                                 )
@@ -103,8 +99,8 @@ public class BrewCommands {
     }
 
     private static int setAlcoholValue(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        var alcohol = DoubleArgumentType.getDouble(ctx, "alcohol");
-        var quality = FloatArgumentType.getFloat(ctx, "quality");
+        var alcohol = DoubleArgument.getDouble(ctx, "alcohol");
+        var quality = FloatArgument.getFloat(ctx, "quality");
         int r = 0;
         for (var entity : EntityArgument.getEntities(ctx, "target")) {
             if (entity instanceof LivingEntity livingEntity) {
@@ -170,7 +166,7 @@ public class BrewCommands {
         double quality;
 
         try {
-            quality = DoubleArgumentType.getDouble(context, "quality");
+            quality = DoubleArgument.getDouble(context, "quality");
         } catch (Throwable t) {
             quality = 10;
         }
@@ -178,7 +174,7 @@ public class BrewCommands {
         int age;
 
         try {
-            age = (int) (DoubleArgumentType.getDouble(context, "age") * 20);
+            age = (int) (DoubleArgument.getDouble(context, "age") * 20);
         } catch (Throwable e) {
             age = 0;
         }
@@ -186,7 +182,7 @@ public class BrewCommands {
         int distillated;
 
         try {
-            distillated = BoolArgumentType.getBool(context, "distillated") ? type.distillationRuns() : 0;
+            distillated = BooleanArgument.getBool(context, "distillated") ? type.distillationRuns() : 0;
         } catch (Throwable e) {
             distillated = type.distillationRuns();
         }
