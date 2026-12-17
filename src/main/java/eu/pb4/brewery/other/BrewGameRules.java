@@ -1,5 +1,6 @@
 package eu.pb4.brewery.other;
 
+import eu.pb4.polymer.core.api.other.PolymerGameRule;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
@@ -39,7 +40,9 @@ public class BrewGameRules {
     );
 
     private static <T> GameRule<T> register(Identifier identifier, GameRuleBuilder<T> t) {
-        return Registry.register(BuiltInRegistries.GAME_RULE, identifier, t.category(CATEGORY).build());
+        var rule = Registry.register(BuiltInRegistries.GAME_RULE, identifier, t.category(CATEGORY).build());
+        PolymerGameRule.registerOverlay(rule);
+        return rule;
     }
 
     public static void register() {

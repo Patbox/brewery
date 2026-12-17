@@ -33,14 +33,12 @@
   ],
 
   "depends": {
-    "fabricloader": ">=0.16.6",
+    "fabricloader": ">=0.20.0",
     "fabric-api": "*",
-    "polymer-core": "*",
+    "polymer-core": ">=0.19.1",
     "polymer-resource-pack": "*",
     "polymer-virtual-entity": "*",
-    "minecraft": ">=26.1",
-
-
-    "java": ">=21"
+    "minecraft": ">=26.4",
+    "java": ">=25"
   }
 }

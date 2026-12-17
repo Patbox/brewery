@@ -43,10 +43,10 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	implementation include('xyz.nucleoid:server-translations-api:3.2.0+26.3')
-	implementation 'eu.pb4:polymer-core:0.19.0+26.4-rc-1'
-	implementation 'eu.pb4:polymer-virtual-entity:0.19.0+26.4-rc-1'
-	implementation 'eu.pb4:polymer-resource-pack:0.19.0+26.4-rc-1'
-	localRuntime 'eu.pb4:polymer-autohost:0.19.0+26.4-rc-1'
+	implementation 'eu.pb4:polymer-core:0.19.1+26.4.1'
+	implementation 'eu.pb4:polymer-virtual-entity:0.19.1+26.4.1'
+	implementation 'eu.pb4:polymer-resource-pack:0.19.1+26.4.1'
+	localRuntime 'eu.pb4:polymer-autohost:0.19.1+26.4.1'
 	implementation include("eu.pb4:sgui:2.3.0+26.4")
 	implementation include("eu.pb4:placeholder-api:3.3.0+26.4")
 
